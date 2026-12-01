@@ -13,16 +13,16 @@ plugins {
     kotlin("plugin.serialization") version "2.2.10"
 }
 
+tasks.register("prepareKotlinBuildScriptModel")
+
 android {
     namespace = "es.uma.seguridad.appbase"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "es.uma.seguridad.appbase"
         minSdk = 26
-        targetSdk = 37
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -35,23 +35,24 @@ android {
     }
 
     signingConfigs {
-        create("publicacion") {
-            storeFile = rootProject.file(
-                propsClaves.getProperty("almacen") ?: "claves-practica.jks"
-            )
-            storePassword = propsClaves.getProperty("clave_almacen")
-            keyAlias = propsClaves.getProperty("alias")
-            keyPassword = propsClaves.getProperty("clave_alias")
+        val almacenProp = propsClaves.getProperty("almacen") ?: "claves-practica.jks"
+        val ficheroAlmacen = rootProject.file(almacenProp)
+        if (ficheroAlmacen.exists()) {
+            create("publicacion") {
+                storeFile = ficheroAlmacen
+                storePassword = propsClaves.getProperty("clave_almacen")
+                keyAlias = propsClaves.getProperty("alias")
+                keyPassword = propsClaves.getProperty("clave_alias")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("publicacion")
-            // optimization {
-            //     enable = true
-            //     packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            // }
+            val almacenProp = propsClaves.getProperty("almacen") ?: "claves-practica.jks"
+            if (rootProject.file(almacenProp).exists()) {
+                signingConfig = signingConfigs.getByName("publicacion")
+            }
         }
     }
 
