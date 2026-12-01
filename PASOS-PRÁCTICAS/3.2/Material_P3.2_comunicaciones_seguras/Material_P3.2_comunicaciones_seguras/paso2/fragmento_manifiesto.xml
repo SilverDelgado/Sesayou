@@ -1,0 +1,18 @@
+app/src/main/AndroidManifest.xml - dentro de la etiqueta <application>
+
+1) Anadir esta linea:
+
+       android:networkSecurityConfig="@xml/network_security_config"
+
+2) QUITAR esta otra, si sigue ahi desde la practica P2.2 - quitarla,
+   no ponerla a false:
+
+       android:usesCleartextTraffic="true"
+
+   Cuando hay una configuracion de red declarada, este atributo se ignora:
+   manda la configuracion. Un false aqui no estaria mal, estaria muerto: un
+   atributo con la sintaxis de un control que no controla nada.
+
+El atributo del punto 2 contradice la politica del punto 1. Dejarlo es
+exactamente el error que esta practica ensena a no cometer: una excepcion
+puesta para salir del paso y nunca retirada.

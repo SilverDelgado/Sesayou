@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import es.uma.seguridad.appbase.BuildConfig
 import retrofit2.Retrofit
 import retrofit2.http.*
 
@@ -37,13 +38,13 @@ interface ApiServicio {
      * componer el valor "Bearer <token>". Lo hace el Repositorio.
      */
     @GET("api/elementos")
-    suspend fun fichajes(@Header("Authorization") autorizacion: String): RespuestaFichajes
+    suspend fun elementos(@Header("Authorization") autorizacion: String): RespuestaElementos
 
     @GET("api/elementos/{id}")
-    suspend fun fichaje(
+    suspend fun elemento(
         @Header("Authorization") autorizacion: String,
         @Path("id") id: Int
-    ): Fichaje
+    ): Elemento
 
     @GET("api/perfil")
     suspend fun perfil(@Header("Authorization") autorizacion: String): Perfil
@@ -64,7 +65,8 @@ object ClienteRed {
      * recupera decompilándolo, tal como comprobaste en la práctica P2.1.
      * ¿Es eso un problema? ¿Y si en lugar de una dirección fuera una clave?
      */
-    const val BASE_URL = "http://10.0.2.2:8080/"
+    // const val BASE_URL = "http://localhost:8080/"
+    const val BASE_URL = "https://192.168.1.39:8443/"
 
     fun crear(): ApiServicio {
 
@@ -81,7 +83,11 @@ object ClienteRed {
          * en la sesión 3.6.
          */
         val registro = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor.Level.BASIC
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
         }
 
         /*

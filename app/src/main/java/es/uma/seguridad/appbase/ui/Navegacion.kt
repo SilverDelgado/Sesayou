@@ -3,14 +3,14 @@ package es.uma.seguridad.appbase.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
-import androidx.navigation.navDeepLink
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import es.uma.seguridad.appbase.VistaModelo
 import es.uma.seguridad.appbase.modelo.EstadoUi
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 
 /**
  * Navegación entre pantallas. ESTÁ TERMINADA: no hace falta tocarla en P2.2.
@@ -42,7 +42,7 @@ fun Navegacion(vistaModelo: VistaModelo) {
         composable("lista") {
             PantallaLista(
                 estado = estadoLista,
-                onRecargar = { vistaModelo.cargarFichajes() },
+                onRecargar = { vistaModelo.cargarElementos() },
                 onSalir = {
                     vistaModelo.salir()
                     navController.navigate("login") {
@@ -66,5 +66,6 @@ fun Navegacion(vistaModelo: VistaModelo) {
                 onVolver = { navController.popBackStack() }
             )
         }
+
     }
 }

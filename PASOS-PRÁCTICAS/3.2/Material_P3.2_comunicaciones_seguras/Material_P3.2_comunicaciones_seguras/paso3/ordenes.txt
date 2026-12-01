@@ -1,0 +1,83 @@
+PASO 3 - Ordenes, en texto plano
+
+Copiad desde AQUI, no desde el documento: al copiar desde Word se cuelan
+caracteres invisibles y bash falla con un "command not found" que senala
+una orden que parece correcta.
+
+Sustituid 192.168.1.134 por VUESTRA IP.
+
+
+ANTES DE NADA: SUSTITUIR EL SCRIPT
+----------------------------------
+Copiad backend/generar_certificado.sh de este material sobre el que hay en
+la carpeta backend del material comun de P2.2. La version nueva crea una
+autoridad de laboratorio que firma el certificado del servidor, y es la que
+hace posible el anclaje del paso 5.
+
+
+GENERAR LOS CERTIFICADOS
+------------------------
+NO desde PowerShell: generar_certificado.sh es un guion de shell y necesita
+openssl. Desde Git Bash, WSL, Linux o macOS.
+
+    cd backend
+    EXTRA=192.168.1.134 ./generar_certificado.sh
+
+Deja tres cosas en la carpeta:
+
+    ca.pem            la autoridad del laboratorio. ES EL ANCLA DE
+                      CONFIANZA: este es el fichero que va a la aplicacion,
+                      a app/src/main/res/raw/cert_laboratorio.pem
+    cert.pem          certificado del servidor, hoja + CA. Lo sirve el backend.
+    clave.pem         su clave privada.
+    cert_reserva.pem  segundo certificado, para el anclaje de reserva.
+
+Comprobadlo:
+
+    dir *.pem        (Windows)
+    ls  *.pem        (Linux y macOS)
+
+El script imprime al final LOS DOS resumenes de clave publica, el de la hoja
+en uso y el de la de recambio. Son los que hacen falta en el paso 5:
+anotadlos ahora y os ahorrais volver atras.
+
+La autoridad solo se crea la primera vez. Si volveis a lanzar el script, se
+reutiliza: el fichero que esta dentro de la aplicacion sigue valiendo.
+
+
+ARRANCAR EL BACKEND EN MODO TLS
+-------------------------------
+DETENED ANTES el backend en claro: Ctrl+C en su terminal. Si no, quedan dos
+backends vivos, en puertos distintos, y no se sabe cual responde.
+
+Linux y macOS:
+
+    PUERTO=8443 CERT=cert.pem CLAVE=clave.pem python3 servidor.py
+
+Windows (PowerShell): aqui SI vale PowerShell.
+
+    $env:PUERTO=8443; $env:CERT="cert.pem"; $env:CLAVE="clave.pem"; py servidor.py
+
+Ojo: en PowerShell esas variables se quedan puestas para el resto de la
+sesion de terminal. Para volver a arrancar el backend en claro mas tarde,
+abrid un terminal nuevo o borradlas.
+
+
+COMPROBAR DESDE EL ORDENADOR
+----------------------------
+    curl.exe --cacert ca.pem https://192.168.1.134:8443/api/salud
+
+Y para ver la cadena entera que sirve el backend:
+
+    openssl s_client -showcerts -connect 192.168.1.134:8443 </dev/null
+
+
+CAMBIAR LA DIRECCION EN LA APLICACION
+-------------------------------------
+En app/src/main/java/..., fichero ApiServicio.kt, constante BASE_URL:
+
+    // antes
+    "http://192.168.1.134:8080/"
+
+    // ahora
+    "https://192.168.1.134:8443/"

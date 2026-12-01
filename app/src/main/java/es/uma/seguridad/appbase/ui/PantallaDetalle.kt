@@ -28,7 +28,7 @@ import es.uma.seguridad.appbase.modelo.*
    ========================================================================== */
 
 /**
- * Muestra un fichaje concreto.
+ * Muestra un elemento concreto.
  *
  * Aplica la elevación de estado de la sesión 2.5: el composable NO guarda el
  * elemento ni sabe de dónde sale. Recibe un estado y dos funciones, y se limita
@@ -41,10 +41,11 @@ import es.uma.seguridad.appbase.modelo.*
 @Composable
 fun PantallaDetalle(
     id: Int,
-    estado: EstadoUi<Fichaje>,
+    estado: EstadoUi<Elemento>,
     onCargar: (Int) -> Unit,
     onVolver: () -> Unit
 ) {
+    VentanaSegura()
 
     /*
      * LaunchedEffect lanza la carga UNA vez por cada valor distinto de `id`, y
@@ -62,7 +63,7 @@ fun PantallaDetalle(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Fichaje $id") },
+                title = { Text("Elemento $id") },
                 navigationIcon = {
                     TextButton(onClick = onVolver) { Text("Volver") }
                 }
@@ -92,9 +93,9 @@ fun PantallaDetalle(
                 is EstadoUi.Exito -> Column(
                     modifier = Modifier.fillMaxSize().padding(24.dp)
                 ) {
-                    Text(estado.datos.tipo, style = MaterialTheme.typography.titleLarge)
+                    Text(estado.datos.titulo, style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(12.dp))
-                    Text(estado.datos.detalle, style = MaterialTheme.typography.bodyLarge)
+                    Text(estado.datos.contenido, style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.height(12.dp))
                     Text(estado.datos.fecha, style = MaterialTheme.typography.labelMedium)
                 }

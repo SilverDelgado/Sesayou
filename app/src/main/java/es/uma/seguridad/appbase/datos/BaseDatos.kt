@@ -7,7 +7,7 @@ import androidx.room.*
    LA BASE DE DATOS LOCAL
    Teoría: sesión 2.2.5 y 2.5.5.
 
-   La aplicación guarda una copia local de los fichajes descargados para poder
+   La aplicación guarda una copia local de los elementos descargados para poder
    mostrarlos cuando no hay conexión. Room es una capa sobre SQLite que escribe
    el SQL por ti y comprueba las consultas al compilar.
 
@@ -21,13 +21,13 @@ import androidx.room.*
  *
  * Fíjate en el campo `propietario`, que no viene del backend: lo añadimos
  * nosotros para saber de qué usuario son los datos. Sin él, al entrar con otra
- * cuenta en el mismo dispositivo se verían mezclados los fichajes de las dos.
+ * cuenta en el mismo dispositivo se verían mezclados los elementos de las dos.
  */
-@Entity(tableName = "fichajes")
-data class FichajeEntidad(
+@Entity(tableName = "elementos")
+data class ElementoEntidad(
     @PrimaryKey val id: Int,
-    val tipo: String,
-    val detalle: String,
+    val titulo: String,
+    val contenido: String,
     val fecha: String,
     val propietario: String
 )
@@ -41,30 +41,25 @@ data class FichajeEntidad(
  * convertida en una restricción del lenguaje.
  */
 @Dao
-interface FichajeDao {
+interface ElementoDao {
 
-    /** Los fichajes de un propietario, del más reciente al más antiguo. */
-    @Query("SELECT * FROM fichajes WHERE propietario = :propietario ORDER BY fecha DESC")
-    suspend fun obtenerDe(propietario: String): List<FichajeEntidad>
+    /** Los elementos de un propietario, del más reciente al más antiguo. */
+    @Query("SELECT * FROM elementos WHERE propietario = :propietario ORDER BY fecha DESC")
+    suspend fun obtenerDe(propietario: String): List<ElementoEntidad>
 
     /** Inserta una lista; si ya existe una fila con ese id, la reemplaza. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun guardar(fichajes: List<FichajeEntidad>)
+    suspend fun guardar(elementos: List<ElementoEntidad>)
 
     /** Borra todo lo de un propietario. Existe; otra cosa es que alguien la llame. */
-    @Query("DELETE FROM fichajes WHERE propietario = :propietario")
+    @Query("DELETE FROM elementos WHERE propietario = :propietario")
     suspend fun borrarDe(propietario: String)
 }
 
-/*
- * version = 2: en la versión 1 (proyecto base) la tabla se llamaba elementos.
- * Es sólo una copia local de lo que hay en el backend, así que al cambiar de
- * versión se descarta y se vuelve a descargar en lugar de migrarla.
- */
-@Database(entities = [FichajeEntidad::class], version = 2, exportSchema = false)
+@Database(entities = [ElementoEntidad::class], version = 1, exportSchema = false)
 abstract class BaseDatos : RoomDatabase() {
 
-    abstract fun fichajeDao(): FichajeDao
+    abstract fun elementoDao(): ElementoDao
 
     companion object {
 
@@ -81,8 +76,7 @@ abstract class BaseDatos : RoomDatabase() {
                     contexto.applicationContext,
                     BaseDatos::class.java,
                     NOMBRE_FICHERO
-                ).fallbackToDestructiveMigration(dropAllTables = true)
-                    .build().also { instancia = it }
+                ).build().also { instancia = it }
             }
 
         /** El fichero acaba en /data/data/<tu.paquete>/databases/appbase.db */

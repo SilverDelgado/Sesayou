@@ -1,0 +1,18 @@
+PASO 3 - Cambiar el esquema y el puerto del backend
+
+La direccion ya deberia apuntar al ordenador desde la preparacion
+(preparacion/quitar_adb_reverse.txt). Aqui solo cambian el esquema y el
+puerto, porque el backend pasa a hablar TLS:
+
+    // antes
+    "http://10.0.2.2:8080/"
+
+    // despues
+    "https://10.0.2.2:8443/"
+
+Es el mismo fichero de siempre: donde se construye el cliente HTTP, el que
+tocaste en P3.1 paso 2 para bajar el nivel del interceptor de registro.
+
+Lo que no deberia variar es que haya exactamente UN sitio donde esa
+direccion esta escrita. Si aparece en dos, eso ya es un hallazgo que anotar
+en el cuaderno.

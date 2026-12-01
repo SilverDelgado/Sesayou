@@ -1,6 +1,5 @@
 package es.uma.seguridad.appbase.modelo
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /* ==========================================================================
@@ -39,26 +38,24 @@ data class RespuestaLogin(
 )
 
 /**
- * Un fichaje devuelto por GET /api/elementos.
+ * Un elemento devuelto por GET /api/elementos.
  *
  * Los nombres de los campos tienen que coincidir con los del JSON del backend:
- * es kotlinx.serialization quien los empareja. El backend es común a toda la
- * clase y sigue llamándolos titulo y contenido, así que @SerialName enlaza
- * esos nombres con los de nuestro dominio. Los valores por defecto hacen que
- * un campo que falte no tumbe la aplicación.
+ * es kotlinx.serialization quien los empareja. Los valores por defecto hacen
+ * que un campo que falte no tumbe la aplicación.
  */
 @Serializable
-data class Fichaje(
+data class Elemento(
     val id: Int = 0,
-    @SerialName("titulo") val tipo: String = "",
-    @SerialName("contenido") val detalle: String = "",
+    val titulo: String = "",
+    val contenido: String = "",
     val fecha: String = ""
 )
 
 /** Envoltorio de la respuesta de GET /api/elementos */
 @Serializable
-data class RespuestaFichajes(
-    @SerialName("elementos") val fichajes: List<Fichaje>
+data class RespuestaElementos(
+    val elementos: List<Elemento>
 )
 
 /**

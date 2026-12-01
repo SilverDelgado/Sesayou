@@ -23,7 +23,7 @@ import java.io.IOException
 class Repositorio(
     private val api: ApiServicio,
     private val sesion: SesionLocal,
-    private val dao: FichajeDao
+    private val dao: ElementoDao
 ) {
 
     /**
@@ -53,7 +53,7 @@ class Repositorio(
                    token desaparece: así demuestras la causa en lugar de
                    suponerla.
                    ---------------------------------------------------------- */
-                Log.d("Repositorio", "Login correcto: $respuesta")
+                Registro.d("Repositorio", "Login correcto")
 
                 sesion.guardarSesion(respuesta.token, respuesta.usuario)
                 EstadoUi.Exito(respuesta)
@@ -74,20 +74,17 @@ class Repositorio(
                 // No ha habido respuesta: red caída, backend apagado, dirección mal puesta
                 EstadoUi.Error(MotivoError.SinConexion)
             } catch (e: Exception) {
-                /*
-                 * Cualquier otra cosa. Fíjate en lo que NO se hace: no se
-                 * devuelve e.message a la interfaz. Esos mensajes llevan rutas,
-                 * consultas y direcciones de servidor.
-                 */
+                Registro.w("Repositorio", "Fallo: ${e.javaClass.simpleName}: ${e.message}" +
+                        " / causa: ${e.cause?.javaClass?.simpleName}: ${e.cause?.message}")
                 EstadoUi.Error(MotivoError.Desconocido)
             }
         }
 
     /**
-     * Descarga los fichajes del usuario, guarda una copia local y los devuelve.
+     * Descarga los elementos del usuario, guarda una copia local y los devuelve.
      * Si la red falla, devuelve la copia local en lugar de un error.
      */
-    suspend fun obtenerFichajes(): EstadoUi<List<Fichaje>> =
+    suspend fun obtenerElementos(): EstadoUi<List<Elemento>> =
         withContext(Dispatchers.IO) {
 
             /*
@@ -101,21 +98,21 @@ class Repositorio(
             val propietario = sesion.obtenerUsuario() ?: ""
 
             try {
-                val respuesta = api.fichajes("Bearer $token")
+                val respuesta = api.elementos("Bearer $token")
 
                 // Copia local, marcada con su propietario
                 dao.guardar(
-                    respuesta.fichajes.map { fichaje ->
-                        FichajeEntidad(
-                            id = fichaje.id,
-                            tipo = fichaje.tipo,
-                            detalle = fichaje.detalle,
-                            fecha = fichaje.fecha,
+                    respuesta.elementos.map { elemento ->
+                        ElementoEntidad(
+                            id = elemento.id,
+                            titulo = elemento.titulo,
+                            contenido = elemento.contenido,
+                            fecha = elemento.fecha,
                             propietario = propietario
                         )
                     }
                 )
-                EstadoUi.Exito(respuesta.fichajes)
+                EstadoUi.Exito(respuesta.elementos)
 
             } catch (e: Exception) {
                 /*
@@ -130,7 +127,7 @@ class Repositorio(
                 } else {
                     EstadoUi.Exito(
                         copiaLocal.map { fila ->
-                            Fichaje(fila.id, fila.tipo, fila.detalle, fila.fecha)
+                            Elemento(fila.id, fila.titulo, fila.contenido, fila.fecha)
                         }
                     )
                 }
@@ -147,18 +144,17 @@ class Repositorio(
         }
     }
 
-    suspend fun obtenerFichaje(id: Int): EstadoUi<Fichaje> =
-        withContext(Dispatchers.IO) {
-            val token = sesion.obtenerToken()
-                ?: return@withContext EstadoUi.Error(MotivoError.SesionCaducada)
-            try {
-                EstadoUi.Exito(api.fichaje("Bearer $token", id))
-            } catch (e: IOException) {
-                EstadoUi.Error(MotivoError.SinConexion)
-            } catch (e: Exception) {
-                EstadoUi.Error(MotivoError.Desconocido)
-            }
+    suspend fun obtenerElemento(id: Int): EstadoUi<Elemento> = withContext(Dispatchers.IO) {
+        val token = sesion.obtenerToken()
+            ?: return@withContext EstadoUi.Error(MotivoError.SesionCaducada)
+        try {
+            EstadoUi.Exito(api.elemento("Bearer $token", id))
+        } catch (e: IOException) {
+            EstadoUi.Error(MotivoError.SinConexion)
+        } catch (e: Exception) {
+            EstadoUi.Error(MotivoError.Desconocido)
         }
+    }
 
     /**
      * Cierra la sesión.
