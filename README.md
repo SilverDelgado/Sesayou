@@ -6,7 +6,7 @@ App Android de fichaje laboral, en plan parodia, para Seguridad en Entornos Móv
 
 - Grupo: I
 - Nombre del equipo: Sesayou
-- Miembros: Pablo Delgado (SilverDelgado), Jorge Serrano Jiménez (Jorgeeex), Sergio Raul Ruiz Solier (Seryera), Álvaro Pastor García (Alvaroopg) y Dmytro Morgun (D1M1S4N)
+- Miembros: Pablo Delgado (SilverDelgado), Jorge Serrano Jiménez (Jorgeeex), Sergio Ruiz Solier (Seryera), Álvaro Pastor García (Alvaroopg) y Dmytro Morgun (D1M1S4N)
 - Dominio asignado: fichaje laboral con ubicación
 
 ## Qué hace
