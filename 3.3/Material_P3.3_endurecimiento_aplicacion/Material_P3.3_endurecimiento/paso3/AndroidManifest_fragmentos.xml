@@ -1,0 +1,121 @@
+<!--
+    ===========================================================================
+     PASO 3 - Cambios en app/src/main/AndroidManifest.xml
+    ===========================================================================
+
+    Esto NO es un manifiesto completo y no se copia encima del vuestro:
+    son tres cambios que se aplican sobre el que ya teneis.
+
+    El vuestro esta en:
+        app/src/main/AndroidManifest.xml
+-->
+
+
+<!-- ===========================================================================
+     (1) En la etiqueta <manifest> de arriba: COMPROBAR que esta declarado
+         el espacio de nombres "tools". Sin el, los atributos tools:replace
+         y tools:node de abajo no se reconocen y la construccion falla.
+
+         Muchas versiones de Android Studio ya lo generan. Si ya esta, no
+         se toca. Si aparece en GRIS es normal: el editor marca asi los
+         espacios de nombres declarados que todavia no se usan, y dejara
+         de estarlo en cuanto anadais el tools:replace del punto (2).
+         No lo borreis pensando que es codigo muerto.
+
+     TIENE QUE QUEDAR ASI:
+     =========================================================================== -->
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools">
+
+
+<!-- ===========================================================================
+     (2) En la etiqueta <application>: cerrar las copias de seguridad.
+
+     SON DOS CAMBIOS, NADA MAS. Todos los demas atributos que ya teneis
+     (icon, roundIcon, supportsRtl, networkSecurityConfig, label, theme...)
+     SE QUEDAN COMO ESTAN. No se borra ninguno.
+
+       a) android:allowBackup pasa de "true" a "false".
+          Si no estuviera declarado, se anade: por omision vale true, que
+          es precisamente la fuga.
+
+       b) Se anade tools:replace="android:allowBackup".
+
+     Los dos ficheros de reglas NO hay que crearlos ni declararlos: vuestro
+     proyecto ya los tiene y el manifiesto ya los apunta. Lo que se hace es
+     sustituir su contenido por el de esta misma carpeta:
+
+         data_extraction_rules.xml   <- contenido de data_extraction_rules.xml
+         backup_rules.xml            <- contenido de backup_rules.xml
+
+     Si en vuestro manifiesto esos atributos apuntan a otros nombres, usad
+     los vuestros. Y si no estan declarados, entonces si: copiad los dos
+     ficheros a app/src/main/res/xml/ y anadid los dos atributos.
+     =========================================================================== -->
+
+    <application
+        android:allowBackup="false"
+        tools:replace="android:allowBackup"
+
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.AppBase">
+
+        <!-- Las lineas de abajo son las que ya teniais: estan aqui solo
+             para que se vea que no se tocan. Las vuestras pueden ser
+             otras, y tambien se quedan. -->
+
+        <!-- ... todo lo que ya teniais dentro de application, sin tocar ... -->
+
+    </application>
+
+
+<!-- ===========================================================================
+     (3) PARA CONSULTAR, no para aplicar: asi se retira un permiso que
+         mete una dependencia y que vosotros no usais.
+
+     SOLO si de verdad sobra, y en este proyecto probablemente no sobre
+     ninguno. El de abajo, USE_FINGERPRINT, os va a aparecer a todos: es
+     el predecesor obsoleto de USE_BIOMETRIC y lo arrastra la biblioteca
+     de biometria para funcionar en Android 9 y anteriores. Retirarlo deja
+     sin biometria a esos dispositivos, y en el emulador no se nota.
+
+     Leed el recuadro del paso 3 antes de borrar nada.
+
+     Va al mismo nivel que los demas <uses-permission>, antes de
+     <application>.
+     =========================================================================== -->
+
+    <!--
+    <uses-permission
+        android:name="android.permission.USE_FINGERPRINT"
+        tools:node="remove" />
+    -->
+
+
+<!-- ===========================================================================
+     (4) Para consultar, no para copiar: asi se cierra un componente.
+
+     MainActivity se queda con android:exported="true", y es correcto: lleva
+     el filtro del lanzador y el enlace profundo de P2.3. Un componente que
+     no tenga filtro ni lo invoque nadie de fuera se cierra asi:
+     =========================================================================== -->
+
+    <!--
+    <activity
+        android:name=".ui.PantallaInterna"
+        android:exported="false" />
+
+    <service
+        android:name=".datos.ServicioSincronizacion"
+        android:exported="false" />
+    -->
+
+<!-- Fin de los fragmentos del paso 3 -->
