@@ -1,0 +1,94 @@
+===============================================================================
+ MATERIAL DE APOYO - PRACTICA P3.3
+ Endurecer la aplicacion y cerrar el documento de diseno
+ Seguridad en Entornos Moviles · Grado en Ciberseguridad e IA · UMA
+===============================================================================
+
+Aqui estan escritos todos los ficheros que la practica os pide poner en el
+proyecto. No hay que programar nada: se copian, se leen y se comprueba que
+hacen lo que dicen.
+
+Cada fichero lleva dentro, en comentarios, tres cosas:
+  - donde va exactamente, con la ruta completa
+  - que hace y por que
+  - que NO hace, que es la parte que va al documento de diseno
+
+Descomprimid esta carpeta en un sitio que sepais encontrar. La guia se
+refiere a ella como $material (Windows) o $MATERIAL (Linux y macOS).
+
+
+-------------------------------------------------------------------------------
+ CONTENIDO
+-------------------------------------------------------------------------------
+
+LEEME.txt                       esto
+
+preparacion/                    Las variables de la guia
+  variables.ps1                   -> raiz del proyecto (Windows)
+  variables.sh                    -> raiz del proyecto (Linux y macOS)
+
+paso1/                          Firmar y construir el artefacto
+  claves.properties               plantilla: poned vuestra contrasena
+  firma_build_gradle.kts.txt      los tres trozos para app/build.gradle.kts
+  gitignore_anadir.txt            lo que git no debe ver nunca
+
+paso3/                          Cerrar componentes, banderas y permisos
+  AndroidManifest_fragmentos.xml  los cambios del manifiesto
+  PantallaLista.kt                -> ui/   la pantalla ya sin el permiso
+                                    peligroso de P2.3. LEED LA CABECERA
+                                    antes de copiarla encima de la vuestra
+  data_extraction_rules.xml       contenido para el fichero del mismo
+                                    nombre que YA tiene vuestro proyecto
+  backup_rules.xml                  idem, para Android 11 y anteriores
+
+paso4/                          Probar la entrada desde fuera
+  ordenes_enlace_profundo.txt     las cinco llamadas, para copiar y pegar
+  validacion.kt                   OPCIONAL: solo si vuestra ruta usa cadenas
+
+paso5/                          Las cinco fugas de interfaz
+  VentanaSegura.kt                -> ui/        (5a, vista de recientes)
+  Registro.kt                     -> datos/     (5b, registros)
+  ClienteRed_fragmento.kt         el cambio en ApiServicio.kt (5b)
+  portapapeles.kt                 OPCIONAL (5d)
+  notificaciones.kt               OPCIONAL (5e)
+
+paso6/                          Reducir y ofuscar
+  reglas.keep                     -> app/src/main/keepRules/   (AGP 9.3+)
+                                     o app/proguard-rules.pro  (anteriores)
+
+paso7/                          Dependencias
+  inventario.md                   plantilla del inventario
+
+paso8/                          Una medida de resiliencia
+  ComprobarFirma.kt               ELEGID UNA de las tres
+  DetectarRoot.kt                 ELEGID UNA de las tres
+  DetectarInstrumentacion.kt      ELEGID UNA de las tres
+
+
+-------------------------------------------------------------------------------
+ TRES AVISOS
+-------------------------------------------------------------------------------
+
+1. Los tres ficheros de paso8/ definen el MISMO objeto, "Resiliencia". Si
+   copiais dos, el proyecto no compila. Copiad uno solo, y renombradlo a
+   Resiliencia.kt al copiarlo: la guia trae la orden hecha.
+
+2. El fichero de variables HAY QUE VOLVER A CARGARLO en cada terminal
+   nuevo: las variables mueren al cerrar la ventana. Es el error mas
+   frecuente de la practica, y el mensaje que da PowerShell no lo dice.
+   Lo explica el apartado 3.2 de la guia y el propio fichero por dentro.
+
+3. Varios ficheros empiezan por
+       package es.uma.seguridad.appbase...
+   que es el paquete del proyecto base. Si vuestro grupo le puso otro
+   nombre, cambiad esa primera linea. Android Studio lo avisa en rojo en
+   cuanto abris el fichero, y con Alt+Enter lo arregla solo.
+
+
+-------------------------------------------------------------------------------
+ ADVERTENCIA
+-------------------------------------------------------------------------------
+
+La aplicacion de la asignatura y su backend tienen debilidades puestas a
+proposito, documentadas como material docente. No deben usarse fuera del
+aula ni exponerse a Internet.
