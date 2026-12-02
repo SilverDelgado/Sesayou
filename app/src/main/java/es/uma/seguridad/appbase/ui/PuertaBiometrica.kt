@@ -1,6 +1,5 @@
 package es.uma.seguridad.appbase.ui
 
-import android.util.Log
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import es.uma.seguridad.appbase.datos.Registro
 import es.uma.seguridad.appbase.datos.SesionLocal
 import javax.crypto.Cipher
 
@@ -87,7 +87,7 @@ fun PuertaBiometrica(
                 val cifrador = try {
                     sesion.cifradorParaGuardar()
                 } catch (e: Exception) {
-                    Log.w("PuertaBiometrica", "No se puede crear la clave: ${e.javaClass.simpleName}")
+                    Registro.w("PuertaBiometrica", "No se puede crear la clave: ${e.javaClass.simpleName}")
                     aviso = "Para guardar la sesión el móvil necesita bloqueo de pantalla y una huella. Configúralos y vuelve a intentarlo."
                     null
                 }
@@ -124,7 +124,7 @@ fun PuertaBiometrica(
                     sesion.cifradorParaAbrir()
                 } catch (e: Exception) {
                     // Se registra el tipo de fallo, nunca el contenido
-                    Log.w("PuertaBiometrica", "La clave ya no sirve: ${e.javaClass.simpleName}")
+                    Registro.w("PuertaBiometrica", "La clave ya no sirve: ${e.javaClass.simpleName}")
                     sesion.descartarSesionIrrecuperable()
                     aviso = "La sesión guardada ya no se puede recuperar. Vuelve a iniciar sesión."
                     null

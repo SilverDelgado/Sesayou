@@ -1,5 +1,6 @@
 package es.uma.seguridad.appbase.datos
 
+import es.uma.seguridad.appbase.BuildConfig
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import es.uma.seguridad.appbase.modelo.*
 import kotlinx.serialization.json.Json
@@ -64,7 +65,7 @@ object ClienteRed {
      * recupera decompilándolo, tal como comprobaste en la práctica P2.1.
      * ¿Es eso un problema? ¿Y si en lugar de una dirección fuera una clave?
      */
-    const val BASE_URL = "https://192.168.0.34:8443/"
+    const val BASE_URL = "https://172.16.165.206:8443/"
 
     fun crear(): ApiServicio {
 
@@ -80,8 +81,16 @@ object ClienteRed {
          * ¿Quién podría leer esos registros, y con qué privilegios? Se retoma
          * en la sesión 3.6.
          */
-        val registro = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BASIC
+        // P3.3 paso 5b: el interceptor sólo existe en la variante de depuración.
+        // En la de publicación ni se añade ni se construye.
+        val constructor = OkHttpClient.Builder()
+
+        if (BuildConfig.DEBUG) {
+            constructor.addInterceptor(
+                HttpLoggingInterceptor().apply {
+                    level = HttpLoggingInterceptor.Level.BASIC
+                }
+            )
         }
 
         /*
@@ -89,8 +98,7 @@ object ClienteRed {
          * Es la idea de la sesión 2.5.4: cuando en P3.2 se añada el anclaje de
          * certificados se tocará sólo aquí, y ninguna pantalla se entera.
          */
-        val cliente = OkHttpClient.Builder()
-            .addInterceptor(registro)
+        val cliente = constructor
             .build()
 
         /*

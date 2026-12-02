@@ -1,7 +1,6 @@
 package es.uma.seguridad.appbase
 
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
@@ -45,11 +44,9 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Se mantiene de la P2.3: sin miniatura en recientes ni capturas de pantalla
-        window.setFlags(
-            WindowManager.LayoutParams.FLAG_SECURE,
-            WindowManager.LayoutParams.FLAG_SECURE
-        )
+        // P3.3 paso 8: medida de resiliencia (ver Resiliencia.kt). Sólo registra,
+        // no bloquea: el límite y el tiempo de elusión están en el documento.
+        Resiliencia.comprobar(this)
 
         // CAMBIO 2: una sola instancia, compartida por el repositorio y la puerta
         val sesion = SesionLocal(applicationContext)

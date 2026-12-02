@@ -45,6 +45,9 @@ fun PantallaDetalle(
     onCargar: (Int) -> Unit,
     onVolver: () -> Unit
 ) {
+    // P3.3 paso 5a: esta pantalla enseña el fichaje entero, así que se marca la
+    // ventana como segura (sin miniatura en recientes ni capturas)
+    VentanaSegura()
 
     /*
      * LaunchedEffect lanza la carga UNA vez por cada valor distinto de `id`, y

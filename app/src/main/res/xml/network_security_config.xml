@@ -11,9 +11,9 @@
     </base-config>
 
     <domain-config>
-        <!-- 192.168.0.34: la IP de vuestro ordenador en la red local.
+        <!-- 172.16.165.206: la IP de vuestro ordenador en la red local.
              Ver preparacion/quitar_adb_reverse.txt -->
-        <domain includeSubdomains="true">192.168.0.34</domain>
+        <domain includeSubdomains="true">172.16.165.206</domain>
 
         <trust-anchors>
             <certificates src="@raw/cert_laboratorio" />
@@ -30,13 +30,13 @@
         <pin-set expiration="2026-12-31">
 
             <!-- Resumen del certificado que esta en uso ahora -->
-            <pin digest="SHA-256">AOTKFxmeZQMVymn62Yvo7fgvtQUXrSu4Jg28vbqfrhk=</pin>
+            <pin digest="SHA-256">hdj373q2SZjT6BIGHkog4Yrfn69yB7ojb1kt+GTcI8U=</pin>
 
             <!-- Resumen del segundo certificado, el de recambio.
                  No es opcional: sin el, el dia que la clave cambie la
                  aplicacion queda inservible y solo se arregla publicando
                  una version nueva. -->
-            <pin digest="SHA-256">7tIOu1IIJbX3U73cjVhcnBFQT3mwt/eyt+1xid/UxeU=</pin>
+            <pin digest="SHA-256">h5EBDwJeKopF3uabRLC3USHkGpesILXyGC7W2olyy0M=</pin>
 
         </pin-set>
     </domain-config>
