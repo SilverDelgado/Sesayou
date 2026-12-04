@@ -1,0 +1,5 @@
+sesion.xml:
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="datos">KQaHOT/uEP+CHzPz:FngSsxX+syYIaU8wXYoWpceV2zatdC2zA25GbiWVzEurY98M53+Wuw==</string>
+</map>

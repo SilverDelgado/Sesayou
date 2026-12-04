@@ -1,0 +1,4 @@
+Signer #1 certificate DN: CN=Sesayou Grupo I, OU=Seguridad en Entornos Moviles, O=Universidad de Malaga, C=ES
+Signer #1 certificate SHA-256 digest: 065ff095c3f9731693f3b3a5c070d7b24ac98da970fa96b7cfffa16db905f501
+Signer #1 certificate SHA-1 digest: b9197299e34c869ae1959348ade47ecba4984233
+Signer #1 certificate MD5 digest: b1f059835d1f9aec0e22c84f769908ef
