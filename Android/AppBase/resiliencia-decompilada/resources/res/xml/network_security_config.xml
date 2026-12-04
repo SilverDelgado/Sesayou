@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+    <domain-config>
+        <domain includeSubdomains="true">192.168.1.40
+        </domain>
+        <trust-anchors>
+            <certificates src="@raw/cert_laboratorio"/>
+            <certificates src="user"/>
+        </trust-anchors>
+        <pin-set expiration="2026-12-31">
+            <pin digest="SHA-256">V3a4NJLq+CiRnVzZyvZxYrWl3qVYG+V2KV9ul5GNEno=
+            </pin>
+            <pin digest="SHA-256">8HM2sskxYNeMABvNdJCk6/6r4Uln/j5d94bEa9ISxoI=
+            </pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>

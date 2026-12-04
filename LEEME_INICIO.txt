@@ -1,0 +1,24 @@
+P3.2 PARTE INDIVIDUAL - ENTORNO DE TRABAJO
+==========================================
+Este entorno fue preparado con los ZIP aportados por el alumno.
+Origen de la aplicacion: Apps.zip -> AppBase - copia (proyecto P3.1, cifrado + biometria).
+Origen del backend: Practicas.zip -> P2.2/Material comun backend y proyecto base/material_comun/backend
+Origen del material: Material_P3.2_comunicaciones_seguras.zip
+
+Que abrir en Android Studio:
+  Android/AppBase   (CARPETA QUE CONTIENE settings.gradle.kts)
+
+No abrir el raiz del ZIP ni la carpeta backend como proyecto Android.
+
+Antes de comenzar:
+  1) Descomprimir el ZIP en la carpeta del usuario de Windows. Debe quedar %USERPROFILE%\P3_2_Individual\
+  2) Abrir %USERPROFILE%\P3_2_Individual\Android\AppBase en Android Studio.
+  3) Preparar un terminal PowerShell para el backend (carpeta backend).
+  4) Preparar otro terminal para mitmproxy.
+
+Este paquete solo organiza el trabajo; no realiza los cambios de P3.2 por ti.
+Conserva la copia de los ZIP originales sin modificar.
+Los ficheros de compilacion anteriores no se incluyen: Android Studio los regenera.
+No se incluye local.properties porque depende de la instalacion de SDK del equipo.
+
+USO EXCLUSIVO EN LABORATORIO. El servidor tiene vulnerabilidades docentes.

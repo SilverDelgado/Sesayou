@@ -1,0 +1,105 @@
+PREPARACION - Quitar el reenvio de puertos y elegir la direccion del backend
+
+Hasta ahora la aplicacion llegaba al backend con adb reverse: el telefono
+abria la conexion contra si mismo y adb la tunelizaba hasta el ordenador.
+
+Aqui no sirve, y conviene entender por que, porque es la misma idea que la
+practica entera. Ese trafico NO pasa por la pila de red del dispositivo: va
+por el tunel de adb. No hay ningun punto donde meter un proxy, y ademas el
+cliente HTTP no manda por un proxy el trafico dirigido a localhost.
+Resultado: el proxy no veria absolutamente nada y el paso 1 no funcionaria.
+
+
+1) QUITAR EL REENVIO
+--------------------
+    adb reverse --remove-all
+    adb reverse --list        # no debe quedar ninguno
+
+
+2) ELEGIR LA DIRECCION - esta parte importa
+-------------------------------------------
+Cuando la aplicacion pasa por el proxy, quien abre la conexion al backend NO
+es el telefono: es el proxy, que se ejecuta en vuestro ordenador. Asi que la
+direccion tiene que significar lo mismo para los dos.
+
+  10.0.2.2  NO sirve aqui. Es como el emulador llama a su anfitrion, pero en
+            el ordenador mismo no esta asignada a nada: el proxy intenta
+            conectarse y agota el tiempo de espera. El sintoma es un 502 del
+            proxy, y en el log del backend no aparece la peticion.
+
+  LA IP DE VUESTRO ORDENADOR en la red local SI sirve: el emulador y el
+            ordenador llaman igual a la misma maquina. Ademas funciona sin
+            cambios con un telefono fisico en la misma wifi.
+
+Para averiguarla:
+
+    Windows   ipconfig | findstr /i "IPv4"
+    Linux     hostname -I
+    macOS     ipconfig getifaddr en0
+
+Si salen varias, quedaos con la de la red local de verdad. Las de WSL,
+VirtualBox o VMware se reconocen porque casi siempre terminan en .1: ahi el
+ordenador hace de puerta de enlace de su propia red virtual. La buena os la
+asigna el router y termina en un numero cualquiera.
+
+Esa direccion puede cambiar de un dia para otro. Si manana algo deja de
+funcionar, volved a mirarla antes de tocar ninguna otra cosa.
+
+
+3) COMPROBAR QUE EL BACKEND RESPONDE AHI
+----------------------------------------
+    curl.exe http://TU_IP:8080/api/salud      # Windows
+    curl     http://TU_IP:8080/api/salud      # Linux y macOS
+
+Si responde desde localhost pero no desde vuestra IP, el servidor escucha
+solo en el bucle local o lo bloquea el cortafuegos. Resolvedlo antes de
+seguir.
+
+
+4) CAMBIAR LA DIRECCION EN LA APLICACION
+----------------------------------------
+Buscad donde esta escrita: en Android Studio, Ctrl+Shift+F y buscad 8080.
+Estara en un unico sitio, en el fichero donde se construye el cliente HTTP:
+el mismo en el que en P3.1, paso 2, bajasteis el nivel del interceptor de
+registro.
+
+    // antes, con adb reverse
+    "http://localhost:8080/"
+
+    // ahora, con VUESTRA IP
+    "http://192.168.1.134:8080/"
+
+Si aparece en dos sitios, eso ya es un hallazgo que anotar en el cuaderno.
+
+
+5) COMPROBAR
+------------
+Desde el navegador del emulador, http://TU_IP:8080/api/salud responde Y la
+peticion aparece en la lista de flujos del proxy. Y la aplicacion inicia
+sesion y lista elementos, ya sin reenvio.
+
+
+ENCENDER Y APAGAR EL PROXY
+--------------------------
+    # encender
+    adb shell settings put global http_proxy 10.0.2.2:8081
+    adb shell am force-stop es.uma.seguridad.appbase
+
+    # apagar: OJO, "delete" NO basta
+    adb shell settings put global http_proxy :0
+    adb shell am force-stop es.uma.seguridad.appbase
+
+settings delete global http_proxy borra el valor del disco, pero el sistema
+sigue repartiendo a las aplicaciones el que tiene en memoria: settings get
+responde null y el trafico sigue yendo al proxy. Hay que escribir :0, que es
+el valor que significa "ninguno". Y hay que parar la aplicacion, porque el
+proceso tambien se lo guarda al arrancar.
+
+
+Y POR QUE EL PROXY SI SE CONFIGURA CON 10.0.2.2
+
+Porque ahi no hay ningun intermediario: es el emulador hablando directamente
+con su anfitrion, y para el emulador 10.0.2.2 ES el ordenador. El problema
+aparecia solo en el otro tramo, el que recorre el proxy desde el ordenador
+hacia el backend. Dos tramos distintos, dos direcciones distintas - que es
+la misma idea de las dos conexiones de la diapositiva 11.

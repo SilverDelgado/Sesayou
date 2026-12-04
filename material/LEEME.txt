@@ -1,0 +1,89 @@
+MATERIAL DE APOYO - PRACTICA P3.2
+Interceptar el trafico y cerrarlo
+Seguridad en Entornos Moviles - Grado en CS e IA - Universidad de Malaga
+
+
+QUE ES ESTO
+-----------
+La configuracion de red ya escrita para cada paso de la parte individual.
+No hay que teclear XML. En cada paso se copia el fichero que toca sobre el
+anterior, se ejecuta la aplicacion y se observa que cambia.
+
+Los ficheros llevan comentarios explicando que hace cada bloque y por que
+esta ahi. Leerlos es parte del ejercicio.
+
+
+DONDE VA CADA FICHERO
+---------------------
+backend/generar_certificado.sh
+    -> SUSTITUYE al generar_certificado.sh de la carpeta backend del
+       material comun de P2.2. La version nueva crea una pequena autoridad
+       de laboratorio que firma el certificado del servidor, en lugar de un
+       certificado suelto: es lo que permite hacer el anclaje del paso 5.
+       Deja ca.pem (el ancla, va a la aplicacion), cert.pem (hoja + CA, lo
+       sirve el backend) y cert_reserva.pem, e imprime los dos resumenes.
+
+preparacion/quitar_adb_reverse.txt
+    -> LEER PRIMERO. Quitar el reenvio de puertos y elegir la direccion del
+       backend (NO 10.0.2.2: la IP de vuestro ordenador). Sin esto el paso 1
+       no funciona
+
+paso2/network_security_config.xml
+    -> app/src/main/res/xml/network_security_config.xml
+       (si la carpeta app/src/main/res/xml no existe, crearla:
+        boton derecho sobre res, New, Directory, xml)
+
+paso2/fragmento_manifiesto.xml
+    -> app/src/main/AndroidManifest.xml: la linea que hay que anadir dentro
+       de <application>, y la que hay que quitar
+
+paso3/ordenes.txt
+    -> LAS ORDENES DEL PASO 3 EN TEXTO PLANO. Copiad desde ahi y no desde
+       el documento: al copiar desde Word se cuelan caracteres invisibles
+       y bash falla con un "command not found" enganoso
+
+paso3/fragmento_url_backend.txt
+    -> el cambio de esquema y puerto del backend, en ApiServicio.kt
+       (app/src/main/java/..., constante BASE_URL)
+
+paso4/network_security_config.xml
+    -> app/src/main/res/xml/network_security_config.xml
+       (sustituye al fichero del paso 2)
+
+paso5/network_security_config.xml
+    -> app/src/main/res/xml/network_security_config.xml
+       (sustituye al del paso 4). Hay que rellenar los dos resumenes
+
+En los ficheros de los pasos 4 y 5, TU_IP se sustituye por la IP de vuestro
+ordenador, la misma que habeis puesto en la aplicacion.
+
+paso7/plantilla_rotacion.md
+    -> el guion del procedimiento de rotacion
+
+
+EL CERTIFICADO DEL LABORATORIO
+------------------------------
+generar_certificado.sh produce cert.pem. Hay que copiarlo a:
+
+    app/src/main/res/raw/cert_laboratorio.pem
+
+Si la carpeta app/src/main/res/raw no existe, crearla igual que la de xml.
+El nombre importa: es el que aparece en la configuracion como
+@raw/cert_laboratorio. Si la carpeta res/raw no existe, se crea.
+
+
+AVISO SOBRE LOS PASOS 4 Y 5
+---------------------------
+Esa configuracion NO es publicable. Lleva un certificado de laboratorio y
+confia en el almacen del usuario, y las dos cosas son excepciones
+deliberadas: la primera para que la aplicacion acepte el backend del
+laboratorio, y la segunda para poder ver la intercepcion y despues
+detenerla con el anclaje.
+
+En la parte de grupo, punto 6.1, las dos se mueven al bloque de depuracion
+y se comprueba que la variante de publicacion no las lleva.
+
+
+Este material y el backend de la asignatura contienen debilidades
+deliberadas documentadas como material docente. No deben usarse fuera del
+aula ni exponerse a Internet.
