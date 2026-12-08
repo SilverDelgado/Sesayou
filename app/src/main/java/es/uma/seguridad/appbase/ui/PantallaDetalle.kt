@@ -45,6 +45,8 @@ fun PantallaDetalle(
     onCargar: (Int) -> Unit,
     onVolver: () -> Unit
 ) {
+    // P3.3 paso 5a: esta pantalla enseña el fichaje entero, así que se marca la
+    // ventana como segura (sin miniatura en recientes ni capturas)
 
     /*
      * LaunchedEffect lanza la carga UNA vez por cada valor distinto de `id`, y
@@ -97,6 +99,24 @@ fun PantallaDetalle(
                     Text(estado.datos.detalle, style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.height(12.dp))
                     Text(estado.datos.fecha, style = MaterialTheme.typography.labelMedium)
+                    Spacer(Modifier.height(12.dp))
+
+                    /*
+                     * La posición sólo existe si este dispositivo fichó con el
+                     * permiso concedido: no viene del servidor. Se enseña con
+                     * punto decimal (Locale.US) porque es un dato, no un texto.
+                     */
+                    val latitud = estado.datos.latitud
+                    val longitud = estado.datos.longitud
+                    Text(
+                        text = if (latitud != null && longitud != null) {
+                            "Fichado desde: " +
+                                String.format(java.util.Locale.US, "%.5f, %.5f", latitud, longitud)
+                        } else {
+                            "Este fichaje no guarda ubicación."
+                        },
+                        style = MaterialTheme.typography.labelMedium
+                    )
                 }
             }
         }

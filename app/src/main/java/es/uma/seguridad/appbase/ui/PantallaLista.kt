@@ -1,7 +1,6 @@
 package es.uma.seguridad.appbase.ui
 
 import android.Manifest
-import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -14,31 +13,48 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
+import es.uma.seguridad.appbase.datos.Ubicacion
 import es.uma.seguridad.appbase.modelo.*
+import kotlinx.coroutines.launch
 
 /**
- * Listado de fichajes.
+ * Listado de fichajes, con el botón de fichar.
+ *
+ * El permiso de ubicación se pide aquí porque aquí es donde se usa: la regla
+ * de la sesión 3.5 es pedir el permiso en el momento en que la función lo
+ * necesita, no al arrancar la aplicación. Sin permiso se puede fichar igual;
+ * lo que no hay es posición que guardar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaLista(
     estado: EstadoUi<List<Fichaje>>,
     onRecargar: () -> Unit,
+    onFichar: (String, Pair<Double, Double>?) -> Unit,
     onSalir: () -> Unit,
     onAbrir: (Int) -> Unit
 ) {
     val contexto = LocalContext.current
-    var concedido by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(contexto, Manifest.permission.ACCESS_COARSE_LOCATION)
-                == PackageManager.PERMISSION_GRANTED
-        )
-    }
+    val ambito = rememberCoroutineScope()
+
+    var concedido by remember { mutableStateOf(Ubicacion.hayPermiso(contexto)) }
     val lanzador = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { resultado ->
         concedido = resultado.values.any { it }
+    }
+
+    /*
+     * La captura de la posición se hace aquí, antes de avisar al modelo de
+     * vista, porque es la pantalla la que tiene el contexto y el permiso. Si
+     * no hay permiso se ficha igualmente, con posición nula: decidir no darla
+     * es del usuario, no de la aplicación.
+     */
+    fun fichar(tipo: String) {
+        ambito.launch {
+            val posicion = if (concedido) Ubicacion.obtenerActual(contexto) else null
+            onFichar(tipo, posicion)
+        }
     }
 
     Scaffold(
@@ -54,7 +70,21 @@ fun PantallaLista(
     ) { relleno ->
         Column(modifier = Modifier.fillMaxSize().padding(relleno)) {
 
-            Button(
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(onClick = { fichar("Entrada") }, modifier = Modifier.weight(1f)) {
+                    Text("Fichar entrada")
+                }
+                Button(onClick = { fichar("Salida") }, modifier = Modifier.weight(1f)) {
+                    Text("Fichar salida")
+                }
+            }
+
+            TextButton(
                 onClick = {
                     lanzador.launch(
                         arrayOf(
@@ -65,13 +95,12 @@ fun PantallaLista(
                 },
                 modifier = Modifier.padding(horizontal = 16.dp)
             ) {
-                Text(if (concedido) "Permiso concedido" else "Conceder ubicación")
+                Text(if (concedido) "Ubicación activada" else "Activar ubicación")
             }
 
             if (!concedido) {
                 Text(
-                    "Sin este permiso no se guarda desde dónde fichas. " +
-                        "Puedes seguir fichando y viendo tus fichajes.",
+                    "Sin ubicación puedes fichar igual, pero el fichaje no guardará desde dónde.",
                     modifier = Modifier.padding(horizontal = 16.dp),
                     style = MaterialTheme.typography.bodySmall
                 )

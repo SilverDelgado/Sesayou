@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import es.uma.seguridad.appbase.VistaModelo
 import es.uma.seguridad.appbase.modelo.EstadoUi
@@ -25,7 +26,18 @@ fun Navegacion(vistaModelo: VistaModelo) {
     val estadoLista by vistaModelo.estadoLista.collectAsState()
     val estadoDetalle by vistaModelo.estadoDetalle.collectAsState()
 
-    NavHost(navController = navController, startDestination = "login") {
+    // Si la puerta biométrica ya ha abierto la sesión, se entra directamente a la lista
+    val inicio = if (vistaModelo.haySesion()) "lista" else "login"
+    val destinoActual by navController.currentBackStackEntryAsState()
+    val destinosVisibles by navController.visibleEntries.collectAsState()
+    val rutaActual = destinoActual?.destination?.route ?: inicio
+    // Durante una transición, una pantalla saliente puede seguir visible.
+    // Un único efecto gobierna la ventana, incluso si se componen ambas pantallas.
+    VentanaSegura(
+        muestraDatos(rutaActual) || destinosVisibles.any { muestraDatos(it.destination.route) }
+    )
+
+    NavHost(navController = navController, startDestination = inicio) {
 
         composable("login") {
             PantallaLogin(
@@ -43,6 +55,7 @@ fun Navegacion(vistaModelo: VistaModelo) {
             PantallaLista(
                 estado = estadoLista,
                 onRecargar = { vistaModelo.cargarFichajes() },
+                onFichar = { tipo, posicion -> vistaModelo.fichar(tipo, posicion) },
                 onSalir = {
                     vistaModelo.salir()
                     navController.navigate("login") {
@@ -68,3 +81,5 @@ fun Navegacion(vistaModelo: VistaModelo) {
         }
     }
 }
+
+private fun muestraDatos(ruta: String?) = ruta == "lista" || ruta == "detalle/{id}"

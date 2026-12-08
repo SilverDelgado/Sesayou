@@ -29,7 +29,17 @@ data class FichajeEntidad(
     val tipo: String,
     val detalle: String,
     val fecha: String,
-    val propietario: String
+    val propietario: String,
+
+    /*
+     * La posición del fichaje, CIFRADA campo a campo con la clave dedicada
+     * de Cripto (ALIAS_CAMPOS). En la columna no hay coordenadas: hay el
+     * paquete nonce:texto de siempre. La base de datos sigue sin cifrar en
+     * su conjunto (riesgo asumido del bloque 3), pero el dato más sensible
+     * del modelo no queda legible al extraer el fichero.
+     */
+    val latitud: String? = null,
+    val longitud: String? = null
 )
 
 /**
@@ -54,14 +64,21 @@ interface FichajeDao {
     /** Borra todo lo de un propietario. Existe; otra cosa es que alguien la llame. */
     @Query("DELETE FROM fichajes WHERE propietario = :propietario")
     suspend fun borrarDe(propietario: String)
+
+    /** Un fichaje concreto del propietario, para recuperar su posición local. */
+    @Query("SELECT * FROM fichajes WHERE propietario = :propietario AND id = :id")
+    suspend fun obtenerUno(propietario: String, id: Int): FichajeEntidad?
 }
 
 /*
- * version = 2: en la versión 1 (proyecto base) la tabla se llamaba elementos.
- * Es sólo una copia local de lo que hay en el backend, así que al cambiar de
- * versión se descarta y se vuelve a descargar en lugar de migrarla.
+ * version = 3: la versión 2 era la tabla fichajes sin posición. Al subir a 3
+ * se añaden las columnas latitud y longitud. No hay migración a propósito:
+ * la base de datos es una copia local de lo que hay en el backend (más la
+ * posición, que se pierde al reconstruir), así que se descarta y se vuelve a
+ * descargar. En una aplicación con datos que no estuvieran en ningún otro
+ * sitio esta decisión sería inaceptable; aquí el peor caso es re-fichar.
  */
-@Database(entities = [FichajeEntidad::class], version = 2, exportSchema = false)
+@Database(entities = [FichajeEntidad::class], version = 3, exportSchema = false)
 abstract class BaseDatos : RoomDatabase() {
 
     abstract fun fichajeDao(): FichajeDao

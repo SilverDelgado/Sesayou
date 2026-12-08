@@ -52,7 +52,26 @@ data class Fichaje(
     val id: Int = 0,
     @SerialName("titulo") val tipo: String = "",
     @SerialName("contenido") val detalle: String = "",
-    val fecha: String = ""
+    val fecha: String = "",
+
+    /*
+     * La posición NO viene del backend y NO se le envía. Se captura al fichar
+     * y vive sólo en el dispositivo, cifrada en la copia local. Es una
+     * decisión de seguridad, no un olvido: el detalle de un fichaje ajeno se
+     * puede pedir al servidor con cualquier token válido (el fallo de
+     * autorización visto en P2.3), así que lo que se suba al servidor lo puede
+     * leer cualquiera. Los valores por defecto hacen que la deserialización
+     * del JSON del backend, que no trae estos campos, siga funcionando igual.
+     */
+    val latitud: Double? = null,
+    val longitud: Double? = null
+)
+
+/** Petición que se envía a POST /api/elementos para registrar un fichaje. */
+@Serializable
+data class PeticionFichaje(
+    val titulo: String,
+    val contenido: String
 )
 
 /** Envoltorio de la respuesta de GET /api/elementos */

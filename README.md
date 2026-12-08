@@ -89,3 +89,9 @@ Todo está en `app/src/main/java/es/uma/seguridad/appbase/`:
 - `datos/Repositorio.kt`: junta la red, la sesión y la base de datos.
 - `datos/SesionLocal.kt`: guarda el token.
 - `ui/`: pantallas de login, listado y detalle.
+
+## Bloque III: entrega de la versión corregida
+
+El APK firmado de esta revisión es `sesayou-release.apk`. `SHA256.txt` identifica el binario; en el Campus se entrega el mismo fichero con el nombre `sesayou-release-corregido.apk`. La memoria y la nota de puesta en marcha del Bloque III acompañan a la entrega del Campus. Para ejecutar la versión corregida, úsese la nota final y su configuración HTTPS, no la configuración HTTP de entregas anteriores.
+
+La firma de publicación requiere la configuración de firma que custodia el grupo por separado (`SESAYOU_SIGNING_PROPERTIES` o `claves.properties` local). No debe subirse ese fichero ni el almacén de firma.
