@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configuración de red consolidada del bloque 3 (parte de grupo de P3.2).
+
+     Ésta es la configuración que ve la variante de PUBLICACIÓN, y no lleva
+     ninguna excepción: sólo HTTPS y sólo anclas del sistema. Las excepciones
+     del laboratorio (su certificado y el almacén del usuario, por donde
+     entra el proxy) viven en la copia de este mismo fichero bajo
+     app/src/debug/, que sólo se empaqueta en la variante de depuración.
+     El certificado tampoco está en el artefacto publicado: el recurso
+     cert_laboratorio.pem se movió a src/debug/res/raw/.
+
+     Consecuencia buscada, no un fallo: el artefacto de publicación NO confía
+     en el certificado del backend del laboratorio, así que el acceso falla
+     con un error de handshake. La forma de probar la aplicación contra el
+     backend está en la nota de puesta en marcha, y la decisión razonada en
+     el apartado 3 del documento de diseño. -->
+<network-security-config>
+
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config>
+        <!-- 172.16.165.206: la IP del ordenador en la red del laboratorio.
+             Si cambia, hay que reconstruir; ver la nota de puesta en marcha. -->
+        <domain includeSubdomains="true">172.16.165.206</domain>
+
+        <!-- Sin <trust-anchors> propios: en publicación este dominio confía
+             sólo en las autoridades del sistema, como cualquier otro.
+
+             El resumen NO es del certificado: es de su clave pública
+             (SubjectPublicKeyInfo), en SHA-256 y base64. Lo imprime
+             generar_certificado.sh al terminar.
+
+             Cuando llega la fecha de caducidad el anclaje deja de aplicarse
+             y la aplicación vuelve a la validación normal. No deja de
+             funcionar: es una válvula de seguridad. La fecha se amplió a
+             2027-06-30 para que el anclaje siga activo durante toda la
+             auditoría del bloque IV. -->
+        <pin-set expiration="2027-06-30">
+
+            <!-- Resumen del certificado que está en uso ahora -->
+            <pin digest="SHA-256">hdj373q2SZjT6BIGHkog4Yrfn69yB7ojb1kt+GTcI8U=</pin>
+
+            <!-- Resumen del segundo certificado, el de recambio.
+                 No es opcional: sin él, el día que la clave cambie la
+                 aplicación queda inservible y sólo se arregla publicando
+                 una versión nueva. -->
+            <pin digest="SHA-256">h5EBDwJeKopF3uabRLC3USHkGpesILXyGC7W2olyy0M=</pin>
+
+        </pin-set>
+    </domain-config>
+
+</network-security-config>

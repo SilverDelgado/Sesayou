@@ -31,6 +31,9 @@ class VistaModelo(private val repositorio: Repositorio) : ViewModel() {
     private val _estadoDetalle = MutableStateFlow<EstadoUi<Fichaje>>(EstadoUi.Reposo)
     val estadoDetalle: StateFlow<EstadoUi<Fichaje>> = _estadoDetalle.asStateFlow()
 
+    /** Si hay una sesión abierta en memoria (desbloqueada con la huella). */
+    fun haySesion(): Boolean = repositorio.haySesion()
+
     fun entrar(usuario: String, clave: String) {
         viewModelScope.launch {
             _estadoLogin.value = EstadoUi.Cargando
@@ -42,6 +45,23 @@ class VistaModelo(private val repositorio: Repositorio) : ViewModel() {
         viewModelScope.launch {
             _estadoLista.value = EstadoUi.Cargando
             _estadoLista.value = repositorio.obtenerFichajes()
+        }
+    }
+
+    /**
+     * Registra un fichaje y recarga la lista si salió bien.
+     *
+     * La posición llega ya capturada desde la pantalla (que es quien tiene el
+     * contexto y el permiso); aquí sólo se decide qué estado se muestra. Si el
+     * fichaje falla, el error se pinta en la lista, que es donde se pulsó.
+     */
+    fun fichar(tipo: String, posicion: Pair<Double, Double>?) {
+        viewModelScope.launch {
+            when (val resultado = repositorio.fichar(tipo, posicion)) {
+                is EstadoUi.Exito -> _estadoLista.value = repositorio.obtenerFichajes()
+                is EstadoUi.Error -> _estadoLista.value = resultado
+                else -> Unit
+            }
         }
     }
 

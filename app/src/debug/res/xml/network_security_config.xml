@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configuración de red de la variante de DEPURACIÓN.
+
+     Sustituye a la de src/main/res/xml/ al compilar la variante debug. Es la
+     misma política con UNA diferencia: el bloque <debug-overrides>, que mete
+     las dos excepciones del laboratorio (su certificado y el almacén del
+     usuario, por donde entra el proxy).
+
+     Efecto que conviene conocer: las anclas de <debug-overrides> desactivan
+     el anclaje para las cadenas que terminan en ellas, así que mientras se
+     depura el anclaje no se evalúa contra el backend. No es un fallo: es lo
+     que permite depurar una aplicación que ancla. En publicación este fichero
+     no existe y el anclaje se aplica de verdad. -->
+<network-security-config>
+
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config>
+        <!-- 172.16.165.206: la IP del ordenador en la red del laboratorio.
+             Si cambia, hay que reconstruir; ver la nota de puesta en marcha. -->
+        <domain includeSubdomains="true">172.16.165.206</domain>
+
+        <pin-set expiration="2027-06-30">
+            <pin digest="SHA-256">hdj373q2SZjT6BIGHkog4Yrfn69yB7ojb1kt+GTcI8U=</pin>
+            <pin digest="SHA-256">h5EBDwJeKopF3uabRLC3USHkGpesILXyGC7W2olyy0M=</pin>
+        </pin-set>
+    </domain-config>
+
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="@raw/cert_laboratorio" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+
+</network-security-config>
